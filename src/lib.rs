@@ -151,6 +151,9 @@ pub enum OrbEventOption {
     Drop {
         kind: u8,
     },
+    Hover {
+        entered: bool,
+    },
     Unknown {
         code: i64,
         a: i64,
@@ -204,6 +207,9 @@ impl From<EventOption> for OrbEventOption {
             EventOption::Drop(DropEvent { kind }) => {
                 OrbEventOption::Drop { kind }
             },
+            EventOption::Hover(Hover { entered }) => {
+                OrbEventOption::Hover { entered }
+            }
             EventOption::Unknown(Event { code, a, b }) => {
                 OrbEventOption::Unknown { code, a, b }
             },
