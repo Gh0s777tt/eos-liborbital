@@ -7,7 +7,7 @@ readme = "README.md"
 
 [lib]
 name = "orbital"
-crate-type = ["staticlib"]
+crate-type = ["staticlib", "dylib"]
 
 [dependencies]
 orbclient = "=0.3.46"
