@@ -2,7 +2,8 @@ extern crate orbclient;
 
 use std::ffi::CStr;
 use std::mem::transmute;
-use std::os::raw::c_char;
+use std::os::fd::AsRawFd;
+use std::os::raw::{c_char, c_int};
 
 use orbclient::{Window, WindowFlag, Renderer, EventIter, get_display_size};
 use orbclient::event::*;
@@ -273,6 +274,11 @@ pub unsafe extern "C" fn orb_window_destroy(window: &mut Window) {
 #[no_mangle]
 pub unsafe extern "C" fn orb_window_data(window: &mut Window) ->  *mut u32 {
     window.data_mut().as_mut_ptr() as *mut u32
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_fd(window: &mut Window) ->  c_int {
+    window.as_raw_fd()
 }
 
 #[no_mangle]
