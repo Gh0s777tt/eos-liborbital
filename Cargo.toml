@@ -1,6 +1,6 @@
 [package]
 name = "liborbital"
-version = "0.3.46"
+version = "0.3.48"
 authors = ["Tibor Nagy <xnagytibor@gmail.com>"]
 license-file = "LICENSE"
 readme = "README.md"
@@ -10,7 +10,7 @@ name = "orbital"
 crate-type = ["staticlib", "dylib"]
 
 [dependencies]
-orbclient = "=0.3.46"
+orbclient = "=0.3.48"
 
 [build-dependencies]
 cbindgen = { git = "https://gitlab.redox-os.org/redox-os/cbindgen.git" }
