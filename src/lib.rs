@@ -14,6 +14,8 @@ pub const ORB_WINDOW_BACK: u32 = 0x0002;
 pub const ORB_WINDOW_FRONT: u32 = 0x0004;
 pub const ORB_WINDOW_RESIZABLE: u32 = 0x0008;
 pub const ORB_WINDOW_UNCLOSABLE: u32 = 0x0010;
+pub const ORB_WINDOW_BORDERLESS: u32 = 0x0020;
+pub const ORB_WINDOW_TRANSPARENT: u32 = 0x0040;
 
 // Should be in sync with `orbclient::event::K_*`
 pub const ORB_KEY_TICK: u8 = 0x29;
@@ -258,6 +260,8 @@ pub unsafe extern "C" fn orb_window_new_flags(
         if flags & ORB_WINDOW_FRONT != 0 { res.push(WindowFlag::Front); }
         if flags & ORB_WINDOW_RESIZABLE != 0 { res.push(WindowFlag::Resizable); }
         if flags & ORB_WINDOW_UNCLOSABLE != 0 { res.push(WindowFlag::Unclosable); }
+        if flags & ORB_WINDOW_BORDERLESS != 0 { res.push(WindowFlag::Borderless); }
+        if flags & ORB_WINDOW_TRANSPARENT != 0 { res.push(WindowFlag::Transparent); }
         res
     };
 
