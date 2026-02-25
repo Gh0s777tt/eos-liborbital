@@ -2,11 +2,11 @@ extern crate orbclient;
 
 use std::ffi::CStr;
 use std::mem::transmute;
-use std::os::fd::AsRawFd;
+use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::raw::{c_char, c_int};
 
-use orbclient::{Window, WindowFlag, Renderer, EventIter, get_display_size};
 use orbclient::event::*;
+use orbclient::{get_display_size, EventIter, Renderer, Window, WindowFlag};
 
 // Should be in sync with `orbclient::WindowFlag`
 pub const ORB_WINDOW_ASYNC: u32 = 0x0001;
@@ -129,8 +129,7 @@ pub enum OrbEventOption {
         x: i32,
         y: i32,
     },
-    Quit {
-    },
+    Quit {},
     Focus {
         focused: bool,
     },
@@ -168,57 +167,49 @@ pub enum OrbEventOption {
 impl From<EventOption> for OrbEventOption {
     fn from(event: EventOption) -> Self {
         match event {
-            EventOption::Key(KeyEvent { character, scancode, pressed }) => {
-                OrbEventOption::Key { character: character as u32, scancode, pressed }
+            EventOption::Key(KeyEvent {
+                character,
+                scancode,
+                pressed,
+            }) => OrbEventOption::Key {
+                character: character as u32,
+                scancode,
+                pressed,
             },
-            EventOption::TextInput(TextInputEvent { character }) => {
-                OrbEventOption::TextInput { character: character as u32 }
+            EventOption::TextInput(TextInputEvent { character }) => OrbEventOption::TextInput {
+                character: character as u32,
             },
-            EventOption::Mouse(MouseEvent { x, y }) => {
-                OrbEventOption::Mouse { x, y }
-            },
+            EventOption::Mouse(MouseEvent { x, y }) => OrbEventOption::Mouse { x, y },
             EventOption::MouseRelative(MouseRelativeEvent { dx, dy }) => {
                 OrbEventOption::MouseRelative { dx, dy }
+            }
+            EventOption::Button(ButtonEvent {
+                left,
+                middle,
+                right,
+            }) => OrbEventOption::Button {
+                left,
+                middle,
+                right,
             },
-            EventOption::Button(ButtonEvent { left, middle, right }) => {
-                OrbEventOption::Button { left, middle, right }
-            },
-            EventOption::Scroll(ScrollEvent { x, y }) => {
-                OrbEventOption::Scroll { x, y }
-            },
-            EventOption::Quit(QuitEvent { }) => {
-                OrbEventOption::Quit { }
-            },
-            EventOption::Focus(FocusEvent { focused }) => {
-                OrbEventOption::Focus { focused }
-            },
-            EventOption::Move(MoveEvent { x, y }) => {
-                OrbEventOption::Move { x, y }
-            },
+            EventOption::Scroll(ScrollEvent { x, y }) => OrbEventOption::Scroll { x, y },
+            EventOption::Quit(QuitEvent {}) => OrbEventOption::Quit {},
+            EventOption::Focus(FocusEvent { focused }) => OrbEventOption::Focus { focused },
+            EventOption::Move(MoveEvent { x, y }) => OrbEventOption::Move { x, y },
             EventOption::Resize(ResizeEvent { width, height }) => {
                 OrbEventOption::Resize { width, height }
-            },
+            }
             EventOption::Screen(ScreenEvent { width, height }) => {
                 OrbEventOption::Screen { width, height }
-            },
+            }
             EventOption::Clipboard(ClipboardEvent { kind, size }) => {
                 OrbEventOption::Clipboard { kind, size }
-            },
-            EventOption::ClipboardUpdate(ClipboardUpdateEvent) => {
-                OrbEventOption::ClipboardUpdate
-            },
-            EventOption::Drop(DropEvent { kind }) => {
-                OrbEventOption::Drop { kind }
-            },
-            EventOption::Hover(HoverEvent { entered }) => {
-                OrbEventOption::Hover { entered }
-            },
-            EventOption::Unknown(Event { code, a, b }) => {
-                OrbEventOption::Unknown { code, a, b }
-            },
-            EventOption::None => {
-                OrbEventOption::None
-            },
+            }
+            EventOption::ClipboardUpdate(ClipboardUpdateEvent) => OrbEventOption::ClipboardUpdate,
+            EventOption::Drop(DropEvent { kind }) => OrbEventOption::Drop { kind },
+            EventOption::Hover(HoverEvent { entered }) => OrbEventOption::Hover { entered },
+            EventOption::Unknown(Event { code, a, b }) => OrbEventOption::Unknown { code, a, b },
+            EventOption::None => OrbEventOption::None,
         }
     }
 }
@@ -255,18 +246,39 @@ pub unsafe extern "C" fn orb_window_new_flags(
 ) -> *mut Window {
     let flags_vec = {
         let mut res = Vec::new();
-        if flags & ORB_WINDOW_ASYNC != 0 { res.push(WindowFlag::Async); }
-        if flags & ORB_WINDOW_BACK != 0 { res.push(WindowFlag::Back); }
-        if flags & ORB_WINDOW_FRONT != 0 { res.push(WindowFlag::Front); }
-        if flags & ORB_WINDOW_RESIZABLE != 0 { res.push(WindowFlag::Resizable); }
-        if flags & ORB_WINDOW_UNCLOSABLE != 0 { res.push(WindowFlag::Unclosable); }
-        if flags & ORB_WINDOW_BORDERLESS != 0 { res.push(WindowFlag::Borderless); }
-        if flags & ORB_WINDOW_TRANSPARENT != 0 { res.push(WindowFlag::Transparent); }
+        if flags & ORB_WINDOW_ASYNC != 0 {
+            res.push(WindowFlag::Async);
+        }
+        if flags & ORB_WINDOW_BACK != 0 {
+            res.push(WindowFlag::Back);
+        }
+        if flags & ORB_WINDOW_FRONT != 0 {
+            res.push(WindowFlag::Front);
+        }
+        if flags & ORB_WINDOW_RESIZABLE != 0 {
+            res.push(WindowFlag::Resizable);
+        }
+        if flags & ORB_WINDOW_UNCLOSABLE != 0 {
+            res.push(WindowFlag::Unclosable);
+        }
+        if flags & ORB_WINDOW_BORDERLESS != 0 {
+            res.push(WindowFlag::Borderless);
+        }
+        if flags & ORB_WINDOW_TRANSPARENT != 0 {
+            res.push(WindowFlag::Transparent);
+        }
         res
     };
 
     let title = CStr::from_ptr(title).to_string_lossy();
-    transmute(Box::new(Window::new_flags(x, y, w, h, &title, &flags_vec).unwrap()))
+    transmute(Box::new(
+        Window::new_flags(x, y, w, h, &title, &flags_vec).unwrap(),
+    ))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_from_fd(fd: c_int) -> *mut Window {
+    transmute(Box::new(Window::from_raw_fd(fd)))
 }
 
 #[no_mangle]
@@ -276,12 +288,12 @@ pub unsafe extern "C" fn orb_window_destroy(window: &mut Window) {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn orb_window_data(window: &mut Window) ->  *mut u32 {
+pub unsafe extern "C" fn orb_window_data(window: &mut Window) -> *mut u32 {
     window.data_mut().as_mut_ptr() as *mut u32
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn orb_window_fd(window: &mut Window) ->  c_int {
+pub unsafe extern "C" fn orb_window_fd(window: &mut Window) -> c_int {
     window.as_raw_fd()
 }
 
