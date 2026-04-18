@@ -10,7 +10,7 @@ name = "orbital"
 crate-type = ["staticlib", "dylib"]
 
 [dependencies]
-orbclient = "=0.3.50"
+orbclient = "0.3.53"
 
 [build-dependencies]
 cbindgen = { git = "https://gitlab.redox-os.org/redox-os/cbindgen.git" }

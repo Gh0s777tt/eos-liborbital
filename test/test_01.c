@@ -38,7 +38,7 @@ int main() {
             }
         }
 
-        orb_window_sync(window);
+        orb_window_update(window);
         ++frame_count;
 
         void *event_iter = orb_window_events(window);
