@@ -364,7 +364,7 @@ pub unsafe extern "C" fn orb_window_update_rects(
     rects: *const i32,
     rects_len: u32,
 ) {
-    let mut damages = Vec::new();
+    let mut damages = Vec::with_capacity(rects_len as usize);
     for i in 0..(rects_len as usize) {
         damages.push((
             *rects.add(i * 4),
