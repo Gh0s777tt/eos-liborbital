@@ -354,6 +354,29 @@ pub unsafe extern "C" fn orb_window_sync(window: &mut Window) {
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn orb_window_update(window: &mut Window) {
+    window.update();
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_update_rects(
+    window: &mut Window,
+    rects: *const i32,
+    rects_len: u32,
+) {
+    let mut damages = Vec::with_capacity(rects_len as usize);
+    for i in 0..(rects_len as usize) {
+        damages.push((
+            *rects.add(i * 4),
+            *rects.add(i * 4 + 1),
+            (*rects.add(i * 4 + 2)) as u32,
+            (*rects.add(i * 4 + 3)) as u32,
+        ));
+    }
+    window.update_rects(&damages[..]);
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn orb_window_events(window: &mut Window) -> *mut EventIter {
     transmute(Box::new(window.events()))
 }
