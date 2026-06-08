@@ -5,7 +5,7 @@ use std::mem::transmute;
 use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::raw::{c_char, c_int};
 
-use orbclient::event::*;
+use orbclient::{event::*, Surface, SurfaceFlag};
 use orbclient::{get_display_size, EventIter, Renderer, Window, WindowFlag};
 
 // Should be in sync with `orbclient::WindowFlag`
@@ -394,4 +394,40 @@ pub unsafe extern "C" fn orb_events_next(event_iter: &mut EventIter) -> OrbEvent
 pub unsafe extern "C" fn orb_events_destroy(event_iter: &mut EventIter) {
     let event_iter: Box<EventIter> = transmute(event_iter);
     drop(event_iter);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_surface_new(w: u32, h: u32, _flags: u32) -> *mut Surface {
+    transmute(Box::new(Surface::new_flags(w, h, &[]).unwrap()))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_surface_width(surface: &mut Surface) -> u32 {
+    surface.width()
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_surface_height(surface: &mut Surface) -> u32 {
+    surface.height()
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_surface_set_size(surface: &mut Surface, w: u32, h: u32) {
+    surface.set_size(w, h);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_surface_fd(surface: &mut Surface) -> c_int {
+    surface.as_raw_fd()
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_surface_data(surface: &mut Surface) -> *mut u32 {
+    surface.data_mut().as_mut_ptr() as *mut u32
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_surface_destroy(surface: &mut Surface) {
+    let surface: Box<Surface> = transmute(surface);
+    drop(surface);
 }
