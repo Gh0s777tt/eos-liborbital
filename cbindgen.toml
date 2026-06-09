@@ -5,6 +5,7 @@ header = "/* C bindings to the Orbital client library */"
 
 [export.rename]
 "Window" = "void"
+"Surface" = "void"
 "EventIter" = "void"
 
 [enum]
