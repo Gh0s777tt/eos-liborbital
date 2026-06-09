@@ -160,8 +160,10 @@ pub const ORB_KEY_END: u8 = 0x4F;
 pub const ORB_KEY_DOWN: u8 = 0x50;
 /// Page down key
 pub const ORB_KEY_PGDN: u8 = 0x51;
-/// Insert key
+/// Insert key (deprecated)
 pub const ORB_KEY_INS: u8 = 0x52;
+/// Insert key
+pub const ORB_KEY_INSERT: u8 = 0x52;
 /// Delete key
 pub const ORB_KEY_DEL: u8 = 0x53;
 /// F11 key
