@@ -7,6 +7,34 @@ pub const ORB_WINDOW_RESIZABLE: u32 = 0x0008;
 pub const ORB_WINDOW_UNCLOSABLE: u32 = 0x0010;
 pub const ORB_WINDOW_BORDERLESS: u32 = 0x0020;
 pub const ORB_WINDOW_TRANSPARENT: u32 = 0x0040;
+pub const ORB_WINDOW_MAXIMIZED: u32 = 0x0080;
+pub const ORB_WINDOW_FULLSCREEN: u32 = 0x0100;
+pub const ORB_WINDOW_HIDDEN: u32 = 0x0200;
+
+// Should be in sync with `orbclient::WindowDragKind`
+pub const ORB_WINDOW_DRAG_NONE: u32 = 0;
+pub const ORB_WINDOW_DRAG_MOVE: u32 = 1;
+pub const ORB_WINDOW_DRAG_RESIZE_LEFT: u32 = 2;
+pub const ORB_WINDOW_DRAG_RESIZE_RIGHT: u32 = 3;
+pub const ORB_WINDOW_DRAG_RESIZE_BOTTOM: u32 = 4;
+pub const ORB_WINDOW_DRAG_RESIZE_TOP: u32 = 5;
+
+// Should be in sync with `orbclient::MediaKind`
+pub const ORB_MEDIA_TEXT: u32 = 1;
+pub const ORB_MEDIA_FILE: u32 = 2;
+pub const ORB_MEDIA_URI: u32 = 3;
+pub const ORB_MEDIA_DATA: u32 = 4;
+
+// Should be in sync with `orbclient::ClipboardKind`
+pub const ORB_CLIPBOARD_COPY: u32 = 1;
+pub const ORB_CLIPBOARD_CUT: u32 = 2;
+pub const ORB_CLIPBOARD_PASTE: u32 = 3;
+
+// Should be in sync with `orbclient::DropKind`
+pub const ORB_DROP_COPY: u32 = 1;
+pub const ORB_DROP_MOVE: u32 = 2;
+pub const ORB_DROP_LINK: u32 = 4;
+pub const ORB_DROP_NONE: u32 = 0;
 
 // copied from orbclient/src/event.rs, then replace ' K_' to ' ORB_KEY_'
 

@@ -1,12 +1,14 @@
 extern crate orbclient;
 
-use std::ffi::CStr;
+use std::ffi::{CStr, CString};
 use std::mem::transmute;
 use std::os::fd::{AsRawFd, FromRawFd};
 use std::os::raw::{c_char, c_int};
 
 use orbclient::event::*;
-use orbclient::{get_display_size, EventIter, Renderer, Surface, Window, WindowFlag};
+use orbclient::{
+    get_display_size, EventIter, MediaKind, Renderer, Surface, Window, WindowDragKind, WindowFlag,
+};
 
 mod constants;
 pub use constants::*;
@@ -62,10 +64,27 @@ pub enum OrbEventOption {
     ClipboardUpdate,
     Drop {
         kind: u8,
+        size: usize,
+        x: i32,
+        y: i32,
     },
     Hover {
         entered: bool,
     },
+    Scale {
+        scale: i32,
+    },
+    DragEnter {
+        kind: u8,
+        size: usize,
+    },
+    DragMove {
+        kind: u8,
+        size: usize,
+        x: i32,
+        y: i32,
+    },
+    DragLeave,
     Unknown {
         code: i64,
         a: i64,
@@ -112,12 +131,30 @@ impl From<EventOption> for OrbEventOption {
             EventOption::Screen(ScreenEvent { width, height }) => {
                 OrbEventOption::Screen { width, height }
             }
-            EventOption::Clipboard(ClipboardEvent { kind, size }) => {
-                OrbEventOption::Clipboard { kind, size }
-            }
+            EventOption::Clipboard(ClipboardEvent { kind, size }) => OrbEventOption::Clipboard {
+                kind: kind.to_u8(),
+                size,
+            },
             EventOption::ClipboardUpdate(ClipboardUpdateEvent) => OrbEventOption::ClipboardUpdate,
-            EventOption::Drop(DropEvent { kind }) => OrbEventOption::Drop { kind },
+            EventOption::Drop(DropEvent { kind, size, x, y }) => OrbEventOption::Drop {
+                kind: kind.to_u8(),
+                size,
+                x,
+                y,
+            },
             EventOption::Hover(HoverEvent { entered }) => OrbEventOption::Hover { entered },
+            EventOption::Scale(ScaleEvent { scale }) => OrbEventOption::Scale { scale },
+            EventOption::DragEnter(DragEnterEvent { kind, size }) => OrbEventOption::DragEnter {
+                kind: kind.to_u8(),
+                size,
+            },
+            EventOption::DragMove(DragMoveEvent { kind, size, x, y }) => OrbEventOption::DragMove {
+                kind: kind.to_u8(),
+                size,
+                x,
+                y,
+            },
+            EventOption::DragLeave(DragLeaveEvent {}) => OrbEventOption::DragLeave,
             EventOption::Unknown(Event { code, a, b }) => OrbEventOption::Unknown { code, a, b },
             EventOption::None => OrbEventOption::None,
         }
@@ -176,6 +213,15 @@ pub unsafe extern "C" fn orb_window_new_flags(
         }
         if flags & ORB_WINDOW_TRANSPARENT != 0 {
             res.push(WindowFlag::Transparent);
+        }
+        if flags & ORB_WINDOW_MAXIMIZED != 0 {
+            res.push(WindowFlag::Maximized);
+        }
+        if flags & ORB_WINDOW_FULLSCREEN != 0 {
+            res.push(WindowFlag::Fullscreen);
+        }
+        if flags & ORB_WINDOW_HIDDEN != 0 {
+            res.push(WindowFlag::Hidden);
         }
         res
     };
@@ -240,6 +286,84 @@ pub unsafe extern "C" fn orb_window_set_mouse_grab(window: &mut Window, grab: bo
 #[no_mangle]
 pub unsafe extern "C" fn orb_window_set_mouse_relative(window: &mut Window, relative: bool) {
     window.set_mouse_relative(relative);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_set_window_drag(window: &mut Window, window_drag_kind: i64) {
+    let Some(kind) = WindowDragKind::from_u8(window_drag_kind) else {
+        return;
+    };
+    window.set_window_drag(kind);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_get_clipboard(
+    window: &mut Window,
+    media_kind: &mut i64,
+) -> *mut c_char {
+    match window.clipboard_c() {
+        Some((kind, text)) => {
+            *media_kind = kind.to_i64();
+            text.into_raw()
+        }
+        None => std::ptr::null_mut(),
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_set_clipboard(
+    window: &mut Window,
+    content: *const c_char,
+    media_kind: i64,
+) -> bool {
+    let Ok(content) = CStr::from_ptr(content).to_str() else {
+        return false;
+    };
+    window.set_clipboard(content, MediaKind::from_i64(media_kind))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_peek_drop_content(
+    window: &mut Window,
+    media_kind: &mut i64,
+) -> *const c_char {
+    match window.peek_drop_content_c() {
+        Some((kind, text)) => {
+            *media_kind = kind.to_i64();
+            text.into_raw()
+        }
+        None => std::ptr::null_mut(),
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_pop_drop_content(window: &mut Window) -> bool {
+    window.pop_drop_content()
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_set_drop_accept(window: &mut Window, accept: bool) -> bool {
+    window.set_drop_accept(accept)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn orb_window_push_drag_content(
+    window: &mut Window,
+    content: *const c_char,
+    kind: i64,
+) -> bool {
+    let Ok(content) = CStr::from_ptr(content).to_str() else {
+        return false;
+    };
+    window.push_drag_content(&content, MediaKind::from_i64(kind))
+}
+
+/// To be used after orb_window_get_clipboard or orb_window_peek_drop_content
+#[no_mangle]
+pub unsafe extern "C" fn orb_string_free(ptr: *mut c_char) {
+    if !ptr.is_null() {
+        drop(CString::from_raw(ptr));
+    }
 }
 
 #[no_mangle]
@@ -326,10 +450,17 @@ pub unsafe extern "C" fn orb_surface_set_size(surface: &mut Surface, w: u32, h: 
     surface.set_size(w, h);
 }
 
-// #[no_mangle]
-// pub unsafe extern "C" fn orb_surface_fd(surface: &mut Surface) -> c_int {
-//     surface.as_raw_fd()
-// }
+#[no_mangle]
+#[cfg(target_os = "redox")]
+pub unsafe extern "C" fn orb_surface_fd(surface: &mut Surface) -> c_int {
+    surface.as_raw_fd()
+}
+
+#[no_mangle]
+#[cfg(target_os = "redox")]
+pub unsafe extern "C" fn orb_surface_from_fd(fd: c_int) -> *mut Surface {
+    transmute(Box::new(Surface::from_raw_fd(fd)))
+}
 
 #[no_mangle]
 pub unsafe extern "C" fn orb_surface_data(surface: &mut Surface) -> *mut u32 {
