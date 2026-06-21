@@ -2,6 +2,7 @@ sys_includes = ["stdbool.h", "stdint.h"]
 include_guard = "_ORBITAL_H"
 language = "C"
 header = "/* C bindings to the Orbital client library */"
+cpp_compat = true
 
 [export.rename]
 "Window" = "void"
