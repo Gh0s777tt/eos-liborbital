@@ -223,6 +223,9 @@ pub unsafe extern "C" fn orb_window_new_flags(
         if flags & ORB_WINDOW_HIDDEN != 0 {
             res.push(WindowFlag::Hidden);
         }
+        if flags & ORB_WINDOW_SCALABLE != 0 {
+            res.push(WindowFlag::Scalable);
+        }
         res
     };
 

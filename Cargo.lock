@@ -285,8 +285,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 [[package]]
 name = "orbclient"
 version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7617479bc75c12124d08d04307c562603b317a4162d785760a17d2c2e52345c"
+source = "git+https://gitlab.redox-os.org/redox-os/orbclient#e8325892290eb2ac593baa7142f7f2cd4f387bf8"
 dependencies = [
  "libc",
  "libredox",

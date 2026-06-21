@@ -10,6 +10,7 @@ pub const ORB_WINDOW_TRANSPARENT: u32 = 0x0040;
 pub const ORB_WINDOW_MAXIMIZED: u32 = 0x0080;
 pub const ORB_WINDOW_FULLSCREEN: u32 = 0x0100;
 pub const ORB_WINDOW_HIDDEN: u32 = 0x0200;
+pub const ORB_WINDOW_SCALABLE: u32 = 0x0400;
 
 // Should be in sync with `orbclient::WindowDragKind`
 pub const ORB_WINDOW_DRAG_NONE: u32 = 0;
