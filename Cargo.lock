@@ -240,7 +240,7 @@ checksum = "68ab91017fe16c622486840e4c83c9a37afeff978bd239b5293d61ece587de66"
 
 [[package]]
 name = "liborbital"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "cbindgen",
  "orbclient",
@@ -284,8 +284,9 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "orbclient"
-version = "0.4.0"
-source = "git+https://gitlab.redox-os.org/redox-os/orbclient#e8325892290eb2ac593baa7142f7f2cd4f387bf8"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1d6a81febac10e8d8e15c33b67a4a88807d587d9ac5689392239b6b83d9fa2ae"
 dependencies = [
  "libc",
  "libredox",

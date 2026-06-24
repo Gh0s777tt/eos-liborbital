@@ -1,4 +1,3 @@
-
 // Should be in sync with `orbclient::WindowFlag`
 pub const ORB_WINDOW_ASYNC: u32 = 0x0001;
 pub const ORB_WINDOW_BACK: u32 = 0x0002;
@@ -36,6 +35,29 @@ pub const ORB_DROP_COPY: u32 = 1;
 pub const ORB_DROP_MOVE: u32 = 2;
 pub const ORB_DROP_LINK: u32 = 4;
 pub const ORB_DROP_NONE: u32 = 0;
+
+// copied from orbclient/src/event.rs, then replace ' CONTROLLER_' to ' ORB_CONTROLLER_'
+pub const ORB_CONTROLLER_AXIS_X: u16 = 0x30;
+pub const ORB_CONTROLLER_AXIS_Y: u16 = 0x31;
+pub const ORB_CONTROLLER_AXIS_Z: u16 = 0x32;
+pub const ORB_CONTROLLER_AXIS_RX: u16 = 0x33;
+pub const ORB_CONTROLLER_AXIS_RY: u16 = 0x34;
+pub const ORB_CONTROLLER_AXIS_RZ: u16 = 0x35;
+pub const ORB_CONTROLLER_A: u16 = 1;
+pub const ORB_CONTROLLER_B: u16 = 2;
+pub const ORB_CONTROLLER_X: u16 = 3;
+pub const ORB_CONTROLLER_Y: u16 = 4;
+pub const ORB_CONTROLLER_LB: u16 = 5;
+pub const ORB_CONTROLLER_RB: u16 = 6;
+pub const ORB_CONTROLLER_BACK: u16 = 7;
+pub const ORB_CONTROLLER_START: u16 = 8;
+pub const ORB_CONTROLLER_LS: u16 = 9;
+pub const ORB_CONTROLLER_RS: u16 = 10;
+pub const ORB_CONTROLLER_GUIDE: u16 = 11;
+pub const ORB_CONTROLLER_DPAD_UP: u16 = 0x90;
+pub const ORB_CONTROLLER_DPAD_DOWN: u16 = 0x91;
+pub const ORB_CONTROLLER_DPAD_RIGHT: u16 = 0x92;
+pub const ORB_CONTROLLER_DPAD_LEFT: u16 = 0x93;
 
 // copied from orbclient/src/event.rs, then replace ' K_' to ' ORB_KEY_'
 

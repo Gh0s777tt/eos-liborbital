@@ -85,6 +85,16 @@ pub enum OrbEventOption {
         y: i32,
     },
     DragLeave,
+    ControllerAxis {
+        id: u32,
+        axis: u16,
+        value: i32,
+    },
+    ControllerButton {
+        id: u32,
+        button: u16,
+        pressed: bool,
+    },
     Unknown {
         code: i64,
         a: i64,
@@ -155,6 +165,18 @@ impl From<EventOption> for OrbEventOption {
                 y,
             },
             EventOption::DragLeave(DragLeaveEvent {}) => OrbEventOption::DragLeave,
+            EventOption::ControllerAxis(ControllerAxisEvent { id, axis, value }) => {
+                OrbEventOption::ControllerAxis { id, axis, value }
+            }
+            EventOption::ControllerButton(ControllerButtonEvent {
+                id,
+                button,
+                pressed,
+            }) => OrbEventOption::ControllerButton {
+                id,
+                button,
+                pressed,
+            },
             EventOption::Unknown(Event { code, a, b }) => OrbEventOption::Unknown { code, a, b },
             EventOption::None => OrbEventOption::None,
         }
