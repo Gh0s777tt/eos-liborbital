@@ -73,6 +73,7 @@ pub enum OrbEventOption {
     },
     Scale {
         scale: i32,
+        baseline: i32,
     },
     DragEnter {
         kind: u8,
@@ -153,7 +154,9 @@ impl From<EventOption> for OrbEventOption {
                 y,
             },
             EventOption::Hover(HoverEvent { entered }) => OrbEventOption::Hover { entered },
-            EventOption::Scale(ScaleEvent { scale }) => OrbEventOption::Scale { scale },
+            EventOption::Scale(ScaleEvent { scale, baseline }) => {
+                OrbEventOption::Scale { scale, baseline }
+            }
             EventOption::DragEnter(DragEnterEvent { kind, size }) => OrbEventOption::DragEnter {
                 kind: kind.to_u8(),
                 size,
