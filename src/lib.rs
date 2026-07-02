@@ -7,7 +7,7 @@ use std::os::raw::{c_char, c_int};
 
 use orbclient::event::*;
 use orbclient::{
-    get_display_size, EventIter, MediaKind, Renderer, Surface, Window, WindowDragKind, WindowFlag,
+    get_display_size, EventIter, MediaKind, Renderer, Surface, Window, WindowDragKind, WindowFlags,
 };
 
 mod constants;
@@ -216,48 +216,13 @@ pub unsafe extern "C" fn orb_window_new_flags(
     title: *const c_char,
     flags: u32,
 ) -> *mut Window {
-    let flags_vec = {
-        let mut res = Vec::new();
-        if flags & ORB_WINDOW_ASYNC != 0 {
-            res.push(WindowFlag::Async);
-        }
-        if flags & ORB_WINDOW_BACK != 0 {
-            res.push(WindowFlag::Back);
-        }
-        if flags & ORB_WINDOW_FRONT != 0 {
-            res.push(WindowFlag::Front);
-        }
-        if flags & ORB_WINDOW_RESIZABLE != 0 {
-            res.push(WindowFlag::Resizable);
-        }
-        if flags & ORB_WINDOW_UNCLOSABLE != 0 {
-            res.push(WindowFlag::Unclosable);
-        }
-        if flags & ORB_WINDOW_BORDERLESS != 0 {
-            res.push(WindowFlag::Borderless);
-        }
-        if flags & ORB_WINDOW_TRANSPARENT != 0 {
-            res.push(WindowFlag::Transparent);
-        }
-        if flags & ORB_WINDOW_MAXIMIZED != 0 {
-            res.push(WindowFlag::Maximized);
-        }
-        if flags & ORB_WINDOW_FULLSCREEN != 0 {
-            res.push(WindowFlag::Fullscreen);
-        }
-        if flags & ORB_WINDOW_HIDDEN != 0 {
-            res.push(WindowFlag::Hidden);
-        }
-        if flags & ORB_WINDOW_SCALABLE != 0 {
-            res.push(WindowFlag::Scalable);
-        }
-        res
-    };
-
+    let flags = WindowFlags::from_u64(flags as u64);
     let title = CStr::from_ptr(title).to_string_lossy();
-    transmute(Box::new(
-        Window::new_flags(x, y, w, h, &title, &flags_vec).unwrap(),
-    ))
+    let Some(window) = Window::new_flags(x, y, w, h, &title, flags) else {
+        eprintln!("liborbital: Window creation failed");
+        return core::ptr::null_mut();
+    };
+    transmute(Box::new(window))
 }
 
 #[no_mangle]
@@ -318,7 +283,7 @@ pub unsafe extern "C" fn orb_window_set_mouse_relative(window: &mut Window, rela
 
 #[no_mangle]
 pub unsafe extern "C" fn orb_window_set_window_drag(window: &mut Window, window_drag_kind: i64) {
-    let Some(kind) = WindowDragKind::from_u8(window_drag_kind) else {
+    let Some(kind) = WindowDragKind::try_from_u8(window_drag_kind) else {
         return;
     };
     window.set_window_drag(kind);
