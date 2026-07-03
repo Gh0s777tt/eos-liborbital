@@ -11,7 +11,7 @@ name = "orbital"
 crate-type = ["staticlib", "dylib"]
 
 [dependencies]
-orbclient = "0.4.2"
+orbclient = "0.4.3"
 
 [build-dependencies]
 cbindgen = "0.29"

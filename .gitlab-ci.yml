@@ -1,0 +1,24 @@
+image: "redoxos/redoxer"
+
+stages:
+  - host
+  - build
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" && $CI_PROJECT_NAMESPACE == "redox-os"'
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
+
+fmt:
+  stage: host
+  script:
+      - rustup component add rustfmt
+      - rustfmt --check
+
+
+build:redox:
+  stage: build
+  script:
+    - redoxer build --release
+    # make sure the include file is created
+    - head include/orbital.h
