@@ -1,32 +1,62 @@
 # eos-liborbital
 
-**E-OS fork of [`redox-os/liborbital`](https://gitlab.redox-os.org/redox-os/liborbital).** Part of the [**E-OS**](https://github.com/Gh0s777tt/E-OS) ecosystem — a hardened, Crimson-branded downstream of [Redox OS](https://www.redox-os.org).
+Read-only vendored mirror of [`liborbital`](https://gitlab.redox-os.org/redox-os/liborbital.git) for **E-OS**.
 
-This repository is the **liborbital** C bindings for Orbital.
+## What this repository is
 
-## E-OS changes vs upstream
+A **type-B mirror**. It carries upstream Redox code and **no E-OS code of its own**. That distinction
+is enforced, not merely stated: `scripts/eos-mirror-drift.sh` in the orchestrator measures which files
+differ from upstream, and anything outside the wrapper set — `README*`, `LICENSE*`, `COPYING*`,
+`.gitlab-ci.yml`, `.github/*`, `.gitignore` — reclassifies this repository as a type-C fork and fails
+the check.
 
-_None yet_ — pinned to a clean upstream commit. E-OS branding and config for this component are applied via **recipe patches in the [main repo](https://github.com/Gh0s777tt/E-OS)**, not fork commits.
+The reason is not bookkeeping. Code living in a repository described as a mirror is code nobody
+audits or tests, because everyone assumes it came from upstream.
 
-## How it's pinned
+## How E-OS uses it
 
-The E-OS build pins this fork in [`recipes/libs/liborbital/recipe.toml`](https://github.com/Gh0s777tt/E-OS/blob/main/recipes/libs/liborbital/recipe.toml):
+| | |
+|---|---|
+| Upstream | [`liborbital`](https://gitlab.redox-os.org/redox-os/liborbital.git) |
+| Branch built by E-OS | `master` |
+| Pinned revision | `76ba2e79ac16fbd7a37ef622108e6c60f10cebe2` |
+| Recipe | [`recipes/libs/liborbital`](https://gitlab.com/e-os/e-os/-/blob/main/recipes/libs/liborbital/recipe.toml) |
 
-- branch **`master`** · rev **`b0388fa74d27`**
-- up to date with upstream
+The pinned revision above is **generated from the orchestrator's `repos.toml`**, which is the single
+source of truth. It is regenerated rather than typed, because the previous hand-written READMEs across
+these mirrors had drifted: on 2026-08-30 an audit found **fifteen of them stating a revision that no
+longer matched the pin**, some by a single commit, all of them publicly wrong.
 
-## Build standalone
+Verify the pin yourself, from the orchestrator:
 
-This fork is normally built by the E-OS cookbook (`make CI=1 …` in the [main repo](https://github.com/Gh0s777tt/E-OS)). To build it on its own you need the Redox toolchain; see the main repo's [build guide](https://github.com/Gh0s777tt/E-OS/blob/main/docs/building.md).
+```bash
+bash scripts/eos-repos.sh pins --strict
+```
 
-## Hosting
+## Do not edit this repository by hand
 
-**GitLab (source of truth):** https://gitlab.com/e-os/eos-liborbital  
-**GitHub (read-only mirror):** https://github.com/Gh0s777tt/eos-liborbital
+Synchronise with upstream through `scripts/sync-forks.sh` in the orchestrator. A manual change here is
+divergence that must be re-applied at **every** subsequent sync — and nobody notices until it hurts.
+
+If you need to change the code, the change belongs **upstream**:
+<https://gitlab.redox-os.org/redox-os>.
+
+## Reporting problems
+
+| What | Where |
+|---|---|
+| A defect in this code | [upstream Redox](https://gitlab.redox-os.org/redox-os/liborbital.git) |
+| A defect that only appears because of how **E-OS configures or builds** it | [E-OS](https://gitlab.com/e-os/e-os/-/blob/main/SECURITY.md) |
+| A security issue, either way | **privately** — never a public issue. See [SECURITY](https://gitlab.com/e-os/e-os/-/blob/main/SECURITY.md) |
+
+If you are unsure which applies, report it to E-OS. Sorting it out is our job, not yours.
 
 ## License
 
-MIT (inherited from upstream Redox). The E-OS project as a whole is AGPL-3.0; see the [main repo](https://github.com/Gh0s777tt/E-OS/blob/main/LICENSE).
+MIT, inherited from upstream with its original copyright notice preserved — that preservation
+is an MIT obligation, which is why the text here is not normalised to match sibling repositories.
 
----
-[E-OS main repo](https://github.com/Gh0s777tt/E-OS) · [Docs](https://github.com/Gh0s777tt/E-OS/tree/main/docs) · [Upstream](https://gitlab.redox-os.org/redox-os/liborbital)
+## Related
+
+[`e-os/e-os`](https://gitlab.com/e-os/e-os) (orchestrator) ·
+[CLAUDE.md §11–12](https://gitlab.com/e-os/e-os/-/blob/main/CLAUDE.md) (repository types and the rules for each)
